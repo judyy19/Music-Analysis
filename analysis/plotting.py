@@ -151,6 +151,19 @@ def plot_pie_charts(df_pie: pd.DataFrame, save_path: str = None):
 
 def plot_monthly_revenue_by_top_songs(top_song_df: pd.DataFrame, ntop: int, save_path: str = None):
     """Plot monthly trend lines for the top N songs."""
+    if not top_song_df.empty:
+        all_months = sorted(top_song_df['YearMonth'].unique())
+        padded_df = []
+        for song, group in top_song_df.groupby('song'):
+            group = group.set_index('YearMonth').reindex(all_months)
+            group['song'] = song
+            if 'ISRC' in group.columns:
+                isrc_val = group['ISRC'].dropna().iloc[0] if not group['ISRC'].dropna().empty else None
+                group['ISRC'] = group['ISRC'].fillna(isrc_val)
+            group['revenue'] = group['revenue'].fillna(0.0)
+            padded_df.append(group.reset_index())
+        top_song_df = pd.concat(padded_df, ignore_index=True)
+
     set_style()
     plt.figure(figsize=(14, 7))
     sns.lineplot(data=top_song_df, x='YearMonth', y='revenue', hue='song', marker='o', linewidth=2)
@@ -166,6 +179,16 @@ def plot_monthly_revenue_by_top_songs(top_song_df: pd.DataFrame, ntop: int, save
 
 def plot_revenue_by_platform(revenue_by_platform: pd.DataFrame, save_path: str = None):
     """Plot platform revenue trend over time."""
+    if not revenue_by_platform.empty:
+        all_months = sorted(revenue_by_platform['YearMonth'].unique())
+        padded_df = []
+        for platform, group in revenue_by_platform.groupby('Platform'):
+            group = group.set_index('YearMonth').reindex(all_months)
+            group['Platform'] = platform
+            group['revenue'] = group['revenue'].fillna(0.0)
+            padded_df.append(group.reset_index())
+        revenue_by_platform = pd.concat(padded_df, ignore_index=True)
+
     set_style()
     plt.figure(figsize=(14, 7))
     sns.lineplot(data=revenue_by_platform, x='YearMonth', y='revenue', hue='Platform', marker='o', linewidth=2)
@@ -181,6 +204,16 @@ def plot_revenue_by_platform(revenue_by_platform: pd.DataFrame, save_path: str =
 
 def plot_revenue_by_album(top_album_df: pd.DataFrame, save_path: str = None):
     """Plot monthly trend lines for the top albums."""
+    if not top_album_df.empty:
+        all_months = sorted(top_album_df['YearMonth'].unique())
+        padded_df = []
+        for album, group in top_album_df.groupby('album'):
+            group = group.set_index('YearMonth').reindex(all_months)
+            group['album'] = album
+            group['revenue'] = group['revenue'].fillna(0.0)
+            padded_df.append(group.reset_index())
+        top_album_df = pd.concat(padded_df, ignore_index=True)
+
     set_style()
     plt.figure(figsize=(14, 7))
     sns.lineplot(data=top_album_df, x='YearMonth', y='revenue', hue='album', marker='o', linewidth=2)
